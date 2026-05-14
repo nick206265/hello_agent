@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionnaire</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .question label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .question input, .question select, .question textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .hidden {
+            display: none;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Questionnaire</h1>
+        
+        <div id="loading" class="loading">Loading questions...</div>
+        <div id="error" class="hidden" style="color: red;"></div>
+        
+        <form id="questionnaireForm" class="hidden">
+            <div id="questionsContainer"></div>
+            <button type="submit">Submit Answers</button>
+        </form>
+        
+        <div id="thankYou" class="success hidden">
+            <h2>Thank you!</h2>
+            <p>Your answers have been submitted successfully.</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+        let questions = [];
+
+        // Load questions from backend
+        async function loadQuestions() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/questions`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                questions = data.questions;
+                displayQuestions();
+            } catch (error) {
+                console.error('Error loading questions:', error);
+                document.getElementById('error').textContent = 'Failed to load questions. Please try again.';
+                document.getElementById('error').classList.remove('hidden');
+                document.getElementById('loading').classList.add('hidden');
+            }
+        }
+
+        // Display questions in the form
+        function displayQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                
+                let inputHtml = '';
+                
+                switch (question.type) {
+                    case 'text':
+                        inputHtml = `<input type="text" id="question_${index + 1}" name="question_${index + 1}" required>`;
+                        break;
+                    case 'single_choice':
+                        inputHtml = `
+                            <select id="question_${index + 1}" name="question_${index + 1}" required>
+                                <option value="">Select an option</option>
+                                ${question.options.map(option => 
+                                    `<option value="${option}">${option}</option>`
+                                ).join('')}
+                            </select>
+                        `;
+                        break;
+                    case 'multiple_choice':
+                        inputHtml = `
+                            ${question.options.map(option => 
+                                `<label><input type="checkbox" name="question_${index + 1}" value="${option}"> ${option}</label><br>`
+                            ).join('')}
+                        `;
+                        break;
+                }
+                
+                questionDiv.innerHTML = `
+                    <label for="question_${index + 1}">${question.question}</label>
+                    ${inputHtml}
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('questionnaireForm').classList.remove('hidden');
+        }
+
+        // Handle form submission
+        async function submitAnswers(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const answersArray = [];
+            
+            // Process form data into the correct format
+            questions.forEach((question, index) => {
+                const questionId = index + 1;
+                const questionKey = `question_${questionId}`;
+                
+                if (question.type === 'multiple_choice') {
+                    // Handle multiple choice (checkboxes)
+                    const checkboxes = document.querySelectorAll(`input[name="${questionKey}"]:checked`);
+                    const values = Array.from(checkboxes).map(cb => cb.value);
+                    answersArray.push({
+                        question_id: questionId,
+                        answer: values
+                    });
+                } else {
+                    // Handle text and single choice
+                    const value = formData.get(questionKey);
+                    answersArray.push({
+                        question_id: questionId,
+                        answer: value
+                    });
+                }
+            });
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/answers`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(answersArray),
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                // Show thank you message
+                document.getElementById('questionnaireForm').classList.add('hidden');
+                document.getElementById('thankYou').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error submitting answers:', error);
+                document.getElementById('error').textContent = 'Failed to submit answers. Please try again.';
+                document.getElementById('error').classList.remove('hidden');
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load questions when page loads
+            loadQuestions();
+            
+            // Handle form submission
+            document.getElementById('questionnaireForm').addEventListener('submit', submitAnswers);
+        });
+    </script>
+</body>
+</html>

@@ -72,3 +72,14 @@ When updating the Memory Bank:
 - Focus on persistent project knowledge, not temporary tasks
 
 REMEMBER: After every memory reset, I begin completely fresh. The Memory Bank is my only link to previous work. It must be maintained with precision and clarity, as my effectiveness depends entirely on its accuracy.
+
+
+# General rules
+
+Always create parent directories before writing files.
+Use mkdir -p (or equivalent) before write_to_file.
+
+Before creating any file:
+1. Ensure parent directory exists
+2. Create missing directories automatically
+3. Then write the file
