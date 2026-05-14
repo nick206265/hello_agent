@@ -1,76 +1,62 @@
-# Simple Python Server
+# Questionnaire API
 
-A simple Python server built with FastAPI and Uvicorn following clean architecture principles.
+A simple questionnaire backend API built with FastAPI that provides endpoints for managing questions and storing user answers in memory.
 
 ## Features
-- FastAPI for modern, fast web applications
-- Uvicorn as the ASGI server
-- Automatic Swagger UI documentation
-- Clean architecture with separation of concerns
-- Sample REST endpoints
-- Debug configuration for VS Code
 
-## Project Structure
+- GET /questions - Returns a fixed list of questionnaire questions
+- POST /answers - Saves user answers in memory storage
+- GET /answers - Retrieves all saved answers (for debugging)
+
+## API Endpoints
+
+### Get Questions
 ```
-simple-python-server/
-├── app/                 # Main application package
-│   ├── __init__.py      # Package initializer
-│   ├── main.py          # Application entry point
-│   └── api/             # API routes and models
-│       ├── __init__.py  # API package initializer
-│       └── routes.py    # API route definitions
-├── start_server.py      # Server startup script
-├── requirements.txt     # Python dependencies
-├── README.md            # Project documentation
-└── .vscode/             # VS Code configuration
-    └── launch.json      # Debug configurations
+GET /questions
 ```
+
+Returns a list of 5 preset questionnaire questions.
+
+### Save Answers
+```
+POST /answers
+```
+
+Saves user answers to memory storage. Accepts a list of answers.
+
+### Get Saved Answers
+```
+GET /answers
+```
+
+Returns all currently saved answers (for debugging purposes).
+
+## Requirements
+
+- Python 3.7+
+- FastAPI
+- Uvicorn
 
 ## Installation
 
-1. Clone or create the project directory
-2. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+pip install -r requirements.txt
+```
 
-## Usage
+## Running the Server
 
-### Running the Server
-
-#### Method 1: Using the startup script (Recommended)
 ```bash
 python start_server.py
 ```
 
-#### Method 2: Direct Uvicorn command
-```bash
-uvicorn app.main:app --reload
-```
+The server will start on port 8000 by default. You can access the API documentation at `http://localhost:8000/docs`.
 
-The server will start on `http://localhost:8000` by default.
+## Usage
 
-### Accessing the API Documentation
+1. Get the questions: `GET /questions`
+2. Submit answers: `POST /answers` with a list of answer objects
+3. View saved answers: `GET /answers`
 
-Once the server is running, you can access:
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+## Data Storage
 
-### Sample Endpoints
-
-1. `GET /` - Root endpoint returning a welcome message
-2. `GET /api/` - API root endpoint
-3. `POST /api/items/` - Create a new item
-4. `GET /api/items/` - Get all items
-
-## Debugging in VS Code
-
-This project includes a debug configuration for VS Code:
-1. Open the project in VS Code
-2. Set breakpoints in your code
-3. Press F5 or go to Run > Start Debugging
-4. Select "Python: FastAPI" configuration
-
-## Development
-
-The server runs with auto-reload enabled, so any changes to the code will automatically restart the server.
+Answers are stored in memory (RAM) and will be lost when the server restarts.

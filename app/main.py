@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from app.api.routes import router
 
 app = FastAPI(
-    title="Simple Python Server",
-    description="A simple Python server using FastAPI and Uvicorn with Swagger documentation",
+    title="Questionnaire API",
+    description="A questionnaire backend API with question management and answer storage",
     version="1.0.0"
 )
 
@@ -12,4 +12,4 @@ app.include_router(router)
 
 @app.get("/")
 async def root():
-    return {"message": "Welcome to the Simple Python Server!"}
+    return {"message": "Welcome to the Questionnaire API!"}
