@@ -76,8 +76,7 @@
         </form>
         
         <div id="thankYou" class="success hidden">
-            <h2>Thank you!</h2>
-            <p>Your answers have been submitted successfully.</p>
+            <h2>Спасибо!</h2>
         </div>
     </div>
 
@@ -116,13 +115,13 @@
                 
                 switch (question.type) {
                     case 'text':
-                        inputHtml = `<input type="text" id="question_${index + 1}" name="question_${index + 1}" required>`;
+                        inputHtml = `<input type="text" id="question_${question.id}" name="question_${question.id}" required>`;
                         break;
                     case 'single_choice':
                         inputHtml = `
-                            <select id="question_${index + 1}" name="question_${index + 1}" required>
+                            <select id="question_${question.id}" name="question_${question.id}" required>
                                 <option value="">Select an option</option>
-                                ${question.options.map(option => 
+${(question.options || []).map(option => 
                                     `<option value="${option}">${option}</option>`
                                 ).join('')}
                             </select>
@@ -130,15 +129,15 @@
                         break;
                     case 'multiple_choice':
                         inputHtml = `
-                            ${question.options.map(option => 
-                                `<label><input type="checkbox" name="question_${index + 1}" value="${option}"> ${option}</label><br>`
+${(question.options || []).map(option => 
+                                `<label><input type="checkbox" name="question_${question.id}" value="${option}"> ${option}</label><br>`
                             ).join('')}
                         `;
                         break;
                 }
                 
                 questionDiv.innerHTML = `
-                    <label for="question_${index + 1}">${question.question}</label>
+                    <label for="question_${question.id}">${question.text}</label>
                     ${inputHtml}
                 `;
                 

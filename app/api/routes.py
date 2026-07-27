@@ -11,6 +11,7 @@ class Question(BaseModel):
     id: int
     text: str
     type: str  # "text", "single_choice", "multiple_choice"
+    options: List[str] = None
 
 class Answer(BaseModel):
     question_id: int
@@ -33,8 +34,8 @@ async def get_questions():
     """Get all questionnaire questions"""
     questions = [
         Question(id=1, text="What is your favorite programming language?", type="text"),
-        Question(id=2, text="How would you rate your Python skills?", type="single_choice"),
-        Question(id=3, text="Which frameworks do you use?", type="multiple_choice"),
+        Question(id=2, text="How would you rate your Python skills?", type="single_choice", options=["Beginner", "Intermediate", "Advanced"]),
+        Question(id=3, text="Which frameworks do you use?", type="multiple_choice", options=["FastAPI", "Django", "Flask", "React"]),
         Question(id=4, text="How many years of experience do you have?", type="text"),
         Question(id=5, text="What is your preferred development environment?", type="text")
     ]
