@@ -24,7 +24,7 @@ class AnswerResponse(BaseModel):
     message: str
     saved_answers: Dict[str, Any]
 
-@router.get("/")
+@router.get("/welcome")
 async def read_root():
     return {"message": "Welcome to the Questionnaire API!"}
 

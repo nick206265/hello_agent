@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from app.api.routes import router
 
 app = FastAPI(
@@ -12,4 +13,4 @@ app.include_router(router)
 
 @app.get("/")
 async def root():
-    return {"message": "Welcome to the Questionnaire API!"}
+    return FileResponse("frontend/pure-html/index.html")

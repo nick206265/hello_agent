@@ -26,7 +26,7 @@ The Hello Agent system is currently in the **project analysis phase**. Core docu
 - [x] Technical context documenting environment
 - [x] Progress tracking system (this file)
 
-### ✅ Project Analysis Completed
+## ✅ Project Analysis Completed
 - [x] Analyzed existing app/ directory structure and functionality
 - [x] Documented current API endpoints and capabilities
 - [x] Assessed server startup and deployment mechanisms
@@ -82,3 +82,11 @@ The Hello Agent system is currently in the **project analysis phase**. Core docu
 ### Phase 4: Project Analysis
 - **Decision**: Conduct comprehensive analysis of existing codebase
 - **Rationale**: Understand current capabilities and identify improvement opportunities
+
+### ✅ Updated Backend Routing
+- Modified `app/main.py` to serve `frontend/pure-html/index.html` at the root path.
+- Adjusted router root endpoint to `/welcome` to avoid conflict with the static file route.
+- Verified that:
+  - `GET /` returns the questionnaire HTML page.
+  - `GET /questions` returns the list of questions.
+  - `POST /answers` stores answers correctly.
